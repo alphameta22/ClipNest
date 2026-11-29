@@ -1,4 +1,5 @@
 # ClipNest
+<<<<<<< HEAD
 
 **Your Clipboard, Organized.**
 
@@ -162,3 +163,6 @@ test suite before submitting changes.
 ClipNest's source code is available under the [MIT License](LICENSE). PySide6 and
 Qt are separate dependencies with their own licenses; they are not relicensed by
 this repository.
+=======
+ClipNest 是一个 Windows 本地剪贴板历史管理工具。  核心用途：  用户复制过的文本可以被自动保存到程序运行期间的历史记录中，方便之后搜索、查看和重新复制。
+>>>>>>> origin/main
