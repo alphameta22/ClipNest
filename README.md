@@ -61,11 +61,13 @@ Recreate `.venv` if you move the project and the old environment no longer works
 
 ### Windows EXE
 
-A directory-based Windows build is available through the build instructions below.
+Download the Windows ZIP from [the v0.2.0 release](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.0),
+or create a directory-based Windows build using the instructions below.
 Run `ClipNest.exe` from the complete output folder; keep `_internal` alongside it.
 The bundle includes Python and Qt. A local build has been tested on the development
 machine; **verification on a clean Windows 11 machine without Python is pending**.
-This repository does not imply that a v0.2.0 Release has already been published.
+Choose `ClipNest-v0.2.0-windows-x64.zip` for the runnable application; GitHub's
+automatic "Source code" archives contain source files instead.
 
 ## Use
 

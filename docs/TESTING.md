@@ -31,7 +31,7 @@ Local v0.2.0 verification on **2026-11-30**, on `feature/system-tray`:
 | Packaged EXE startup, QSS, Pause, close-to-hide and repeat-launch restore | Observed on this development machine |
 | Packaged EXE's physical tray-menu clicks | Not manually completed; tray actions/exit are covered by source-level native integration tests |
 | Clean Windows 11 without Python | **Not tested; still required** |
-| GitHub-hosted CI for v0.2.0 | Not run; branch has not been pushed |
+| GitHub-hosted CI for feature commit `44c17b6` | [Passed](https://github.com/alphameta22/ClipNest/actions/runs/46454468421) |
 
 The two skipped ordinary-suite tests are the native tests run separately.
 There are **69 distinct passing cases** across those runs. Test counts describe
@@ -41,8 +41,8 @@ source test are not substituted for the outstanding clean-machine binary test.
 Local build artifact: `ClipNest-v0.2.0-windows-x64.zip`, 48,363,309 bytes.
 SHA-256: `d0f53edee2380adcf76f6ac16dfbcafdf02561a7fb5b64661e790f2b2a2d5a15`.
 The packaged QSS hash matches the source file; Python DLL, Qt Widgets, Windows
-platform plugin, and bundled license texts were checked. This artifact remains a
-local test build, not a published release.
+platform plugin, and bundled license texts were checked. These are the files
+prepared for the v0.2.0 release; clean-machine validation remains outstanding.
 
 Screenshots use Qt's native Windows font rendering and artificial sample text.
 The small-window screenshot is a local ignored artifact; the README screenshot
@@ -116,9 +116,9 @@ It never uses the current system clipboard as screenshot content.
 
 This is local verification on one Windows 11 machine. It is not a benchmark,
 long-duration soak test, compatibility claim for every source application, or a
-successful v0.2.0 GitHub Actions run. Very large clipboard payloads remain a documented
-limitation. A directory-based EXE has been built; no installer or signed release
-has been published. See [PACKAGING.md](PACKAGING.md) for the pending clean-machine
+validation on another Windows machine. Very large clipboard payloads remain a documented
+limitation. A directory-based EXE has been built; an installer is not provided.
+See [PACKAGING.md](PACKAGING.md) for the pending clean-machine
 acceptance procedure. During the packaged UI check, the actual Pause button and
 window close were clicked and repeat launch restored the same window. The UI
 automation was interrupted before a complete physical tray-menu cycle. Test

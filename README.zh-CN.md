@@ -55,10 +55,11 @@ python -m venv .venv
 
 ### Windows EXE
 
-可以按下方说明构建目录式 Windows 程序，然后运行完整文件夹内的 `ClipNest.exe`。
+从 [v0.2.0 发布页](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.0)
+下载 `ClipNest-v0.2.0-windows-x64.zip`，完整解压后运行其中的 `ClipNest.exe`。
+也可以按下方说明自行构建。GitHub 自动提供的“Source code”压缩包只有源码，请注意区分。
 必须保留同目录的 `_internal` 文件夹。打包结果包含 Python 和 Qt。
 目前已在开发电脑运行检查，**尚未在未安装 Python 的干净 Windows 11 环境完成验收**。
-这些构建说明不代表 GitHub 已发布 v0.2.0 Release。
 
 ## 使用方法
 
