@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — 2026-11-30
+## 0.2.0 — 2026-12-01
 
 - Add a system tray with show, pause, resume, and exit actions and visible listening status.
 - Hide on window close; keep the listener running until explicit exit. Fall back to normal close if no tray is available.
