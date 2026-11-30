@@ -8,9 +8,11 @@ from pathlib import Path
 os.environ["QT_QPA_PLATFORM"] = "windows" if sys.platform == "win32" else "offscreen"
 
 from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtWidgets import QSystemTrayIcon
 
 from clipnest.main import create_application
 from clipnest.main_window import MainWindow
+from clipnest.system_tray import application_icon
 
 
 class DemoClipboard(QObject):
@@ -22,6 +24,9 @@ class DemoClipboard(QObject):
 def main() -> None:
     app = create_application([])
     window = MainWindow(clipboard=DemoClipboard())
+    # Set the real footer/icon without showing a system-tray entry during rendering.
+    window.enable_tray(QSystemTrayIcon(window))
+    window.setWindowIcon(application_icon())
     window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
     examples = [
         "A small space for the things worth keeping.",

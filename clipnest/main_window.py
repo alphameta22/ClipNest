@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QSize, Qt, QTimer
+from PySide6.QtCore import QMimeData, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QClipboard, QCloseEvent
 from PySide6.QtWidgets import (
     QApplication,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QStackedWidget,
+    QSystemTrayIcon,
     QVBoxLayout,
     QWidget,
 )
@@ -28,11 +29,16 @@ INTERNAL_COPY_MIME = "application/x-clipnest-internal-copy"
 
 
 class MainWindow(QMainWindow):
+    listening_changed = Signal(bool)  # True means paused.
+    hidden_to_tray = Signal()
+    closed = Signal()
+
     def __init__(self, clipboard: QClipboard | None = None) -> None:
         super().__init__()
         self.history = ClipboardHistory()
         self.clipboard = clipboard if clipboard is not None else QApplication.clipboard()
         self._closed = False
+        self.tray_icon: QSystemTrayIcon | None = None
         self.setWindowTitle("ClipNest — Your Clipboard, Organized.")
         self.resize(1080, 720)
         self.setMinimumSize(760, 520)
@@ -171,10 +177,10 @@ class MainWindow(QMainWindow):
         self.splitter.setSizes([360, 620])
 
         footer_row = QHBoxLayout()
-        footer = QLabel("Local only  ·  History clears on exit")
-        footer.setObjectName("muted")
-        footer_row.addWidget(footer)
-        footer_row.addStretch()
+        self.footer = QLabel("Local only  ·  History clears on exit")
+        self.footer.setObjectName("muted")
+        self.footer.setWordWrap(True)
+        footer_row.addWidget(self.footer, 1)
         self.feedback_label = QLabel()
         self.feedback_label.setObjectName("feedback")
         footer_row.addWidget(self.feedback_label)
@@ -301,9 +307,16 @@ class MainWindow(QMainWindow):
         self._notify("History cleared.")
 
     def _toggle_listening(self) -> None:
-        self.history.paused = not self.history.paused
+        self.set_paused(not self.history.paused)
+
+    def set_paused(self, paused: bool) -> None:
+        """Share one state between the window and the tray; never catch up."""
+        if self._closed or self.history.paused == paused:
+            return
+        self.history.paused = paused
         self._update_listening_state()
         self._refresh_history()
+        self.listening_changed.emit(paused)
 
     def _update_listening_state(self) -> None:
         paused = self.history.paused
@@ -317,12 +330,42 @@ class MainWindow(QMainWindow):
         self.feedback_label.setText(message)
         self.feedback_timer.start(3500)
 
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def enable_tray(self, icon: QSystemTrayIcon) -> None:
+        self.tray_icon = icon
+        self.footer.setText("Local only  ·  Close hides to tray  ·  Exit clears history")
+
+    def restore(self) -> None:
+        if not self._closed:
+            if self.isMinimized():
+                self.showNormal()
+            else:
+                self.show()
+            self.raise_()
+            self.activateWindow()
+
+    def cleanup(self) -> None:
+        """Release session data once, on actual exit rather than on hiding."""
+        if self._closed:
+            return
         self._closed = True
         self.clipboard.dataChanged.disconnect(self._on_clipboard_changed)
         self.history.clear()
-        self.history_list.clear()
-        self.preview.clear()
         self.search_input.clear()
+        self._refresh_history()
         self.feedback_timer.stop()
+        self.feedback_label.clear()
+
+    def closeEvent(self, event: QCloseEvent) -> None:
+        if (
+            not self._closed
+            and self.tray_icon is not None
+            and self.tray_icon.isVisible()
+            and QSystemTrayIcon.isSystemTrayAvailable()
+        ):
+            event.ignore()
+            self.hide()
+            self.hidden_to_tray.emit()
+            return
+        self.cleanup()
         super().closeEvent(event)
+        self.closed.emit()

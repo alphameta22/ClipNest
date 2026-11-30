@@ -9,6 +9,8 @@
 3. `clipnest/main.py`：GUI 程序的入口与事件循环。
 4. `clipnest/main_window.py`：信号怎样连接到历史模块和界面。
 5. `tests/test_main_window.py`：怎样测试真正的按钮，同时隔离系统剪贴板。
+6. `clipnest/system_tray.py`：托盘菜单如何复用窗口的暂停、恢复与退出操作。
+7. `clipnest/single_instance.py`：两个进程如何避免重复监听，并通知已有窗口重新显示。
 
 ## 一个复制动作发生后
 
@@ -71,6 +73,22 @@ ID、原始文本、复制时间。
 - `.github/workflows/tests.yml`：未来推送到 GitHub 后自动运行隔离测试。
 
 没有引入数据库、Web 服务、复杂分层或额外 GUI 框架。
+
+## v0.2：隐藏与退出的区别
+
+`hide()` 只让窗口不可见，Qt 的事件循环和 `dataChanged` 连接仍在工作。
+托盘可用时，`closeEvent()` 忽略关闭事件并隐藏窗口；不调用清理方法。
+只有明确退出或托盘不可用时，才执行 `cleanup()`，断开剪贴板信号、停止定时器、丢弃历史。
+清理方法可以重复调用，所以正常退出与 `finally` 收尾不会互相冲突。
+
+窗口按钮和托盘菜单都调用 `set_paused()`，再通过 `listening_changed` 信号同步状态。
+这样不会出现窗口显示“暂停”，但托盘仍显示“监听中”的两份状态。
+
+`QLockFile` 负责“只能有一个实例”，`QLocalServer/QLocalSocket` 只负责“请显示已有窗口”。
+Windows 的本地管道本身不能保证只有一个服务器，所以不能只靠管道判断是否重复运行。
+这些 Qt 类已经随 PySide6 提供，不需要新增第三方运行依赖。锁文件不保存剪贴板内容。
+
+新增文件按职责分开：托盘、单实例和打包脚本各自很小，原来的历史模型保持不变。
 
 ## Git 流程
 

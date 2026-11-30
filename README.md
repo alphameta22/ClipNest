@@ -23,8 +23,11 @@ content is included in this screenshot.*
 - Copy an entry again without adding a duplicate from that action.
 - Pause/resume listening, delete one entry, or clear all entries in one click.
 - Use a light, resizable two-pane interface.
+- Close to the system tray, keep recording in the background, and double-click to restore.
+- Pause, resume, show the window, or fully exit from the tray menu.
+- Start with `launch.bat`; repeated launches restore the existing instance.
 
-ClipNest is a learning-focused first open-source project. Version 0.1.0 keeps its
+ClipNest is a learning-focused first open-source project. Version 0.2.0 keeps its
 history in memory and handles text only.
 
 ## Requirements
@@ -48,8 +51,21 @@ python -m venv .venv
 Using the virtual environment's Python directly avoids changing PowerShell's
 execution policy or activating a script. Nothing is installed into system Python.
 
-For later launches, only the final command is needed. Keep the project files
-together: the window loads `clipnest/style.qss` at startup.
+For later launches, **double-click `launch.bat`**. It finds the project directory,
+prefers `.venv`, checks Python/PySide6 and the stylesheet, and shows Chinese error
+messages with repair instructions. The source launcher keeps a console open for
+diagnostics until the app fully exits. Do not close that console while using the app.
+If `.venv` is absent, it tries `py -3`, then `python`; it never installs packages
+automatically. Keep the complete project together, including `clipnest/style.qss`.
+Recreate `.venv` if you move the project and the old environment no longer works.
+
+### Windows EXE
+
+A directory-based Windows build is available through the build instructions below.
+Run `ClipNest.exe` from the complete output folder; keep `_internal` alongside it.
+The bundle includes Python and Qt. A local build has been tested on the development
+machine; **verification on a clean Windows 11 machine without Python is pending**.
+This repository does not imply that a v0.2.0 Release has already been published.
 
 ## Use
 
@@ -62,14 +78,27 @@ together: the window loads `clipnest/style.qss` at startup.
 6. Use **Delete** for the selected entry or **Clear all** for the entire history.
 
 When you are reading an entry, incoming copies do not replace that preview.
-Minimizing the window keeps listening active. Closing the window exits the app and
-discards its history. There is no tray process or startup registration.
+**Closing the window hides it to the tray and keeps its current listening state.**
+Double-click the tray icon, choose **Show ClipNest**, or start ClipNest again to
+restore it. Windows may put the icon under the taskbar's hidden-icons arrow.
+
+The tray tooltip and menu show **Listening** or **Paused**. The menu includes
+**Pause listening**, **Resume listening**, and **Exit ClipNest**. Choose **Exit
+ClipNest** to stop the process and discard history. If no system tray is available,
+the footer explains that closing the window exits instead. No startup registration
+is created.
 
 ## Privacy behavior
 
 - Clipboard history is processed locally and held only in process memory. ClipNest
   has no database, content files, analytics, uploads, or cloud sync.
 - Clipboard text is never written to application debug logs.
+- Hiding the window does not clear history or pause listening. Use the tray menu
+  to pause before copying sensitive text, or fully exit when finished.
+- A per-user lock file in `%LOCALAPPDATA%\ClipNest\instance.lock` contains process
+  metadata only, never clipboard text. It is normally removed on exit; Qt checks
+  stale locks after a crash. Local IPC carries only a fixed show-window request
+  and acknowledgement. It does not send clipboard content or contact a server.
 - The clipboard's existing content is not imported at launch. Pausing stops
   automatic clipboard reads; resuming collects future changes without importing
   missed content. The manual **Copy text** action remains available while paused.
@@ -93,13 +122,30 @@ Install the separate development requirements and run pytest:
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-Ordinary tests use offscreen Qt windows and an isolated fake clipboard. They never
-read or modify the system clipboard. The real Windows clipboard test is skipped
-unless explicitly enabled. See [the verification record](docs/TESTING.md) for the
+Ordinary tests use offscreen Qt windows, an isolated fake clipboard/tray, real
+subprocesses for instance-lock tests, and temporary projects for the batch launcher.
+They never read or modify the system clipboard. Native Windows clipboard and tray
+tests are skipped unless explicitly enabled. See [the verification record](docs/TESTING.md) for the
 commands, actual local results, and limitations.
 
 A GitHub Actions workflow runs these ordinary tests on Windows with Python 3.13.
-It is included as configuration; a successful remote run is not implied.
+Local results for this branch do not imply a successful remote CI run.
+
+### Build the Windows application
+
+On Windows, from the project folder:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -m tools.build_windows
+```
+
+The result is `dist/ClipNest/ClipNest.exe` with its `_internal` directory. Distribute
+the **whole `dist/ClipNest` folder**, not the EXE alone. The build uses PyInstaller
+`onedir`, includes the QSS file, generates the application icon, and includes
+third-party license notices. Build dependencies are separate from runtime/test
+dependencies. No installer, auto-updater, or single-file extraction is involved.
+See [the packaging notes](docs/PACKAGING.md) for verification and clean-machine checks.
 
 For a short explanation of the code and its development stages, read the
 [Chinese development guide](docs/DEVELOPMENT.zh-CN.md).
@@ -112,14 +158,19 @@ ClipNest/
 │   ├── __init__.py             # Version
 │   ├── main.py                 # QApplication and startup
 │   ├── main_window.py          # Widgets, signals, clipboard interaction
+│   ├── system_tray.py          # Tray icon, menu and listening status
+│   ├── single_instance.py      # Per-user lock and local restore requests
 │   ├── clipboard_history.py    # Pure Python history rules
 │   └── style.qss               # Light theme
 ├── tests/                     # History, UI, and opt-in Windows tests
-├── tools/capture_screenshot.py # Render synthetic examples in the real UI
+├── tools/                     # Screenshot renderer and Windows build script
 ├── docs/                      # Screenshot, test record, learning notes
 ├── .github/workflows/tests.yml
 ├── requirements.txt           # Runtime dependency
 ├── requirements-dev.txt       # Test dependencies
+├── requirements-build.txt     # PyInstaller; only needed to build an EXE
+├── launch.bat                 # Windows source launcher
+├── ClipNest.spec              # Directory-based EXE and bundled resources
 ├── README.md
 ├── README.zh-CN.md
 ├── .gitignore
@@ -141,7 +192,7 @@ native clipboard APIs are used.
 
 ## Current limits
 
-- No persistent history, images, file history, global hotkeys, tray icon, installer,
+- No persistent history, images, file history, global hotkeys, installer,
   or cloud sync in this version.
 - The UI is currently English; it can capture and display Unicode text.
 - The limit is 100 entries, not a byte quota. Very large text can consume noticeable
@@ -162,4 +213,4 @@ test suite before submitting changes.
 
 ClipNest's source code is available under the [MIT License](LICENSE). PySide6 and
 Qt are separate dependencies with their own licenses; they are not relicensed by
-this repository.
+this repository. See [third-party notices](THIRD_PARTY_NOTICES.md) for the Windows bundle.
