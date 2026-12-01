@@ -3,10 +3,12 @@
 import sys
 
 from PySide6.QtGui import QColor, QFont, QPalette
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from clipnest import __version__
 from clipnest.main_window import MainWindow
+from clipnest.single_instance import InstanceError, SingleInstance
+from clipnest.system_tray import SystemTray
 
 
 def create_application(argv: list[str] | None = None) -> QApplication:
@@ -37,9 +39,33 @@ def create_application(argv: list[str] | None = None) -> QApplication:
 
 def main() -> int:
     app = create_application()
-    window = MainWindow()
-    window.show()
-    return app.exec()
+    instance = None
+    window = None
+    tray = None
+    try:
+        instance = SingleInstance(app)
+        if not instance.acquire():
+            return 0
+        window = MainWindow()
+        tray = SystemTray(app, window)
+        instance.show_requested.connect(window.restore)
+        app.setQuitOnLastWindowClosed(not tray.available)
+        window.closed.connect(app.quit)
+        app.aboutToQuit.connect(window.cleanup)
+        app.aboutToQuit.connect(tray.shutdown)
+        app.aboutToQuit.connect(instance.close)
+        window.show()
+        return app.exec()
+    except (InstanceError, OSError, RuntimeError) as error:
+        QMessageBox.critical(None, "ClipNest 启动失败", f"无法启动 ClipNest。\n\n{error}")
+        return 1
+    finally:
+        if window is not None:
+            window.cleanup()
+        if tray is not None:
+            tray.shutdown()
+        if instance is not None:
+            instance.close()
 
 
 if __name__ == "__main__":

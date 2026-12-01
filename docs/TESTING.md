@@ -1,6 +1,6 @@
 # Verification record
 
-Local verification on **2026-11-29**:
+Local v0.2.0 verification on **2026-11-30**, on `feature/system-tray`:
 
 | Component | Observed version |
 | --- | --- |
@@ -9,6 +9,8 @@ Local verification on **2026-11-29**:
 | pip inside `.venv` | 25.2 |
 | PySide6 | 6.12.0 |
 | pytest | 9.2.0 |
+| PyInstaller | 6.22.3 |
+| PyInstaller hooks | 2026.10 |
 | Git | 2.56.0.windows.4 |
 
 ## Results actually obtained
@@ -19,14 +21,28 @@ Local verification on **2026-11-29**:
 | Resolve the checked-in requirement files in that environment | Passed |
 | `python -m pip check` | No broken requirements found |
 | Native Windows foundation window: show, resize, close | Passed |
-| Ordinary pytest suite | **46 passed, 1 skipped** |
-| Explicit Windows clipboard integration run | **1 passed** |
+| v0.1.0 baseline before changes | **46 passed, 1 skipped** |
+| Ordinary v0.2.0 pytest suite | **67 passed, 2 skipped** |
+| Explicit Windows clipboard + native tray integration run | **2 passed** |
+| Concurrent launches, existing-instance notification, exit/restart and crash recovery | Passed in isolated real subprocesses |
+| Batch launcher: different cwd, Chinese/spaces/symbols in path, broken venv, missing dependency/QSS, app failure | Passed using temporary fixture projects |
 | Visual inspection of 1080 × 720 and 760 × 520 logical-pixel windows | Passed |
-| GitHub-hosted CI | Not run; workflow configuration is provided |
+| Local PyInstaller directory build | Passed |
+| Packaged EXE startup, QSS, Pause, close-to-hide and repeat-launch restore | Observed on this development machine |
+| Packaged EXE's physical tray-menu clicks | Not manually completed; tray actions/exit are covered by source-level native integration tests |
+| Clean Windows 11 without Python | **Not tested; still required** |
+| GitHub-hosted CI for feature commit `44c17b6` | [Passed](https://github.com/alphameta22/ClipNest/actions/runs/46454468421) |
 
-The skipped test in the ordinary suite is the same Windows integration test that
-was run separately. There are **47 distinct passing test cases across the two
-runs**, not 48. Test counts describe this revision and may change with development.
+The two skipped ordinary-suite tests are the native tests run separately.
+There are **69 distinct passing cases** across those runs. Test counts describe
+this revision and may change with development. A successful local build and native
+source test are not substituted for the outstanding clean-machine binary test.
+
+Local build artifact: `ClipNest-v0.2.0-windows-x64.zip`, 48,363,309 bytes.
+SHA-256: `d0f53edee2380adcf76f6ac16dfbcafdf02561a7fb5b64661e790f2b2a2d5a15`.
+The packaged QSS hash matches the source file; Python DLL, Qt Widgets, Windows
+platform plugin, and bundled license texts were checked. These are the files
+prepared for the v0.2.0 release; clean-machine validation remains outstanding.
 
 Screenshots use Qt's native Windows font rendering and artificial sample text.
 The small-window screenshot is a local ignored artifact; the README screenshot
@@ -50,18 +66,22 @@ The suite covers:
 - Full original text on copying, including Windows CRLF line endings.
 - Own-copy notifications, delayed duplicate notifications, file/image MIME filtering.
 - Clipboard read failures, missing MIME data, raised and silent write failures.
-- History cleanup and listener disconnection on close.
+- Close-to-tray preserves history and listening; actual exit disconnects the listener and clears history.
+- Tray status/menu synchronization, double-click restore, one-time non-sensitive notice, and no-tray fallback.
+- Repeated and simultaneous starts; lock recovery after a process crash.
+- A secondary or failed startup never constructs a clipboard listener.
+- Windows launcher success/error paths without installing any dependencies into the system environment.
 - Layout controls at three window sizes.
 
 Ordinary tests do not subscribe to the Windows system clipboard. `conftest.py`
 selects Qt's offscreen platform by default and supplies `FakeClipboard` to the
 window.
 
-## Optional Windows system clipboard test
+## Optional native Windows tests
 
 This test **temporarily changes the real clipboard**. It copies synthetic text
-from a separate Qt process, verifies recording and re-copying, then tests
-pause/resume and clearing. The original MIME data is backed up in memory only and
+from a separate Qt process, verifies recording while hidden and re-copying, then
+tests tray pause/resume, window restore and clearing. The original MIME data is backed up in memory only and
 restored at the end, unless the user has copied something else in the meantime.
 Avoid other clipboard activity while it runs.
 
@@ -71,11 +91,16 @@ when finished. The two variables apply to that shell and its child processes onl
 ```powershell
 $env:QT_QPA_PLATFORM = 'windows'
 $env:CLIPNEST_TEST_SYSTEM_CLIPBOARD = '1'
-.\.venv\Scripts\python.exe -m pytest -q tests/test_windows_clipboard.py
+$env:CLIPNEST_TEST_NATIVE_TRAY = '1'
+.\.venv\Scripts\python.exe -m pytest -q tests/test_windows_clipboard.py tests/test_windows_tray.py
 ```
 
 The original clipboard data is never printed, included in screenshots, or saved
-to disk by the test. The test closes its own application window.
+to disk by the test. The tests close their own application windows.
+The native tray subprocess test uses a synthetic clipboard, a real Windows tray
+icon/menu and Qt event loop. It triggers the tray actions and double-click signal,
+then verifies the exit action actually terminates the subprocess. It does not
+simulate a physical mouse double-click on Windows' taskbar.
 
 ## Recreate the documentation screenshot
 
@@ -91,5 +116,10 @@ It never uses the current system clipboard as screenshot content.
 
 This is local verification on one Windows 11 machine. It is not a benchmark,
 long-duration soak test, compatibility claim for every source application, or a
-successful GitHub Actions run. Very large clipboard payloads remain a documented
-limitation. No installer or standalone executable has been built.
+validation on another Windows machine. Very large clipboard payloads remain a documented
+limitation. A directory-based EXE has been built; an installer is not provided.
+See [PACKAGING.md](PACKAGING.md) for the pending clean-machine
+acceptance procedure. During the packaged UI check, the actual Pause button and
+window close were clicked and repeat launch restored the same window. The UI
+automation was interrupted before a complete physical tray-menu cycle. Test
+process cleanup is not counted as successful menu-driven exit.

@@ -21,8 +21,11 @@
 - 重新复制历史文本；程序自己的复制操作不会重复入库。
 - 暂停/恢复监听、删除单条记录、一键清空。
 - 浅色双栏界面，支持调整窗口大小和两栏宽度。
+- 关闭窗口隐藏到系统托盘，后台继续记录，双击托盘图标恢复窗口。
+- 托盘菜单提供显示窗口、暂停、恢复与完全退出。
+- 双击 `launch.bat` 启动；重复启动会唤回已有窗口。
 
-这是一个以练习完整开发流程为目标的开源项目。0.1.0 版只处理文本，历史记录只保存在内存中。
+这是一个以练习完整开发流程为目标的开源项目。0.2.0 版只处理文本，历史记录只保存在内存中。
 
 ## 环境要求
 
@@ -44,7 +47,19 @@ python -m venv .venv
 这些命令直接调用虚拟环境中的 Python，无需激活脚本，也无需修改 PowerShell 执行策略。
 依赖只安装到项目的 `.venv` 中，不修改系统 Python。
 
-以后启动只需执行最后一条命令。请保持项目文件完整，窗口启动时需要读取 `clipnest/style.qss`。
+以后**双击项目根目录的 `launch.bat`** 即可启动。脚本自动定位项目，优先使用 `.venv`，
+检查 Python、PySide6 和样式文件，失败时显示中文原因及修复方法。
+源码启动会保留一个控制台用于显示错误，直到程序完全退出；使用过程中不要关闭该控制台。
+如果不存在 `.venv`，脚本依次尝试 `py -3`、`python`，不会自动安装依赖或修改系统 Python。
+请保持项目完整，包含 `clipnest/style.qss`；移动项目后若旧虚拟环境失效，需要重新创建 `.venv`。
+
+### Windows EXE
+
+从 [v0.2.0 发布页](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.0)
+下载 `ClipNest-v0.2.0-windows-x64.zip`，完整解压后运行其中的 `ClipNest.exe`。
+也可以按下方说明自行构建。GitHub 自动提供的“Source code”压缩包只有源码，请注意区分。
+必须保留同目录的 `_internal` 文件夹。打包结果包含 Python 和 Qt。
+目前已在开发电脑运行检查，**尚未在未安装 Python 的干净 Windows 11 环境完成验收**。
 
 ## 使用方法
 
@@ -56,12 +71,23 @@ python -m venv .venv
 6. 点击 **Delete（删除）** 删除选中记录，或点击 **Clear all（清空全部）** 一键清空。
 
 阅读某条历史时，新复制的内容不会抢走当前预览。
-最小化窗口后仍会监听；关闭窗口会退出程序并丢弃历史记录，没有后台托盘进程或开机自启动。
+**关闭窗口会隐藏到系统托盘，保留历史和当前监听状态。**
+双击托盘图标、选择 **Show ClipNest（显示窗口）**，或再次启动程序，都可以恢复已有窗口。
+Windows 可能把图标放在任务栏的“显示隐藏的图标”箭头中。
+
+托盘提示和菜单会显示 **Listening（监听中）** 或 **Paused（已暂停）**。
+菜单提供 **Pause listening（暂停）**、**Resume listening（恢复）** 和
+**Exit ClipNest（完全退出）**。只有完全退出才结束进程并清空内存历史。
+如果系统托盘不可用，底部会提示“关闭即退出”，避免留下无法操作的后台程序。默认不开机自启动。
 
 ## 隐私行为
 
 - 历史内容仅在本地进程内存中保存，不写数据库、不写内容文件、不上传，没有统计追踪或云同步。
 - 不把剪贴板文本写入应用调试日志。
+- 隐藏窗口不会清空历史或自动暂停。复制敏感内容前请从窗口或托盘暂停；用完后可完全退出。
+- `%LOCALAPPDATA%\ClipNest\instance.lock` 只保存用于单实例检查的进程信息，不包含剪贴板内容。
+  正常退出会移除锁文件，崩溃后由 Qt 检查失效锁。本地进程通信只传递固定的“显示窗口”请求和确认，
+  不传递剪贴板内容，不连接外部服务器。
 - 启动时不读取原有剪贴板内容；暂停期间不自动读取剪贴板；恢复后只处理新的变化，不补录暂停期间的内容。暂停时仍可手动使用“复制文本”。
 - 忽略图片和文件复制，即使文件复制同时带有文本路径也不保存。有纯文本格式的富文本可以记录，预览以纯文本显示。
 - **不会自动识别密码或验证码。** 复制敏感内容前请主动暂停。
@@ -76,12 +102,26 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-普通测试使用离屏 Qt 窗口和隔离的模拟剪贴板，不读取或修改系统剪贴板。
-真实 Windows 剪贴板测试默认跳过，需要单独启用。
+普通测试使用离屏 Qt 窗口、模拟剪贴板/托盘、真实子进程测试单实例，以及临时项目测试启动脚本，
+不读取或修改系统剪贴板。真实 Windows 剪贴板和原生托盘测试默认跳过，需要单独启用。
 实际验证结果与操作命令见 [测试记录](docs/TESTING.md)。
 
 仓库包含 Windows + Python 3.13 的 GitHub Actions 测试配置。
-提供配置不代表已经在远程 GitHub 上执行通过。
+本分支的本地测试结果不代表新版已通过远程 CI。
+
+### 构建 Windows EXE
+
+在 Windows 的项目目录中执行：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+.\.venv\Scripts\python.exe -m tools.build_windows
+```
+
+输出入口为 `dist/ClipNest/ClipNest.exe`。分发时需要保留**整个 `dist/ClipNest` 文件夹**，
+不能只复制 EXE。脚本使用 PyInstaller 目录式打包，包含 QSS，生成应用图标并保留第三方许可说明。
+打包依赖与运行、测试依赖分开，没有安装器、自动更新器或单文件解压机制。
+资源配置和干净电脑的验收步骤见 [打包说明](docs/PACKAGING.md)。
 
 代码阅读顺序与关键知识说明见 [开发学习笔记](docs/DEVELOPMENT.zh-CN.md)。
 
@@ -93,14 +133,19 @@ ClipNest/
 │   ├── __init__.py             # 版本号
 │   ├── main.py                 # QApplication 与启动入口
 │   ├── main_window.py          # 窗口、信号与剪贴板交互
+│   ├── system_tray.py          # 托盘、菜单与监听状态
+│   ├── single_instance.py      # 单实例锁与本地恢复窗口请求
 │   ├── clipboard_history.py    # 纯 Python 历史规则
 │   └── style.qss               # 浅色样式
 ├── tests/                     # 历史规则、界面、可选 Windows 集成测试
-├── tools/capture_screenshot.py # 使用示例数据生成真实界面截图
+├── tools/                     # 示例截图与 Windows 打包脚本
 ├── docs/                      # 截图、测试记录、学习笔记
 ├── .github/workflows/tests.yml
 ├── requirements.txt
 ├── requirements-dev.txt
+├── requirements-build.txt
+├── launch.bat
+├── ClipNest.spec
 ├── README.md
 ├── README.zh-CN.md
 ├── .gitignore
@@ -118,11 +163,11 @@ ClipNest/
 每条记录有稳定 ID，搜索后删除仍能定位正确记录。
 程序重新复制时附带一个内部 MIME 标记，避免把自己的复制再次保存。
 
-第一版没有使用 SQLite 或 Windows 原生剪贴板 API。
+没有使用 SQLite 或 Windows 原生剪贴板 API。
 
 ## 当前限制
 
-- 暂无持久化、图片与文件历史、全局快捷键、托盘、安装包或云同步。
+- 暂无持久化、图片与文件历史、全局快捷键、安装器或云同步。
 - 界面当前为英文，可以记录和展示中文等 Unicode 文本。
 - 限制的是 100 条记录，不是总字节数；超大文本可能占用较多内存或影响显示速度。
 - 监听依赖来源程序的剪贴板格式，以及 Qt/Windows 的通知；读取失败时会显示提示，并等待下一次变化。
@@ -136,3 +181,4 @@ ClipNest/
 ## 许可证
 
 ClipNest 源代码使用 [MIT License](LICENSE)。PySide6 和 Qt 是独立依赖，分别遵守它们自己的许可证。
+Windows 打包版本的依赖说明见 [第三方许可说明](THIRD_PARTY_NOTICES.md)。
