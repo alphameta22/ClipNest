@@ -45,7 +45,7 @@ PowerShell **in the project folder** containing this README, then run:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m clipnest.main
+.\launch.bat
 ```
 
 Using the virtual environment's Python directly avoids changing PowerShell's
@@ -53,8 +53,12 @@ execution policy or activating a script. Nothing is installed into system Python
 
 For later launches, **double-click `launch.bat`**. It finds the project directory,
 prefers `.venv`, checks Python/PySide6 and the stylesheet, and shows Chinese error
-messages with repair instructions. The source launcher keeps a console open for
-diagnostics until the app fully exits. Do not close that console while using the app.
+messages with repair instructions. A console may appear briefly during startup checks,
+then the app starts with the selected environment's `pythonw.exe` and the launcher exits.
+No terminal needs to stay open; closing the app window keeps ClipNest in the tray.
+To diagnose a missing window or an unexpected exit, run `.\launch.bat --debug` from
+PowerShell. Debug mode runs in the foreground and keeps console output available;
+normal detached mode cannot report an app failure that happens after launch.
 If `.venv` is absent, it tries `py -3`, then `python`; it never installs packages
 automatically. Keep the complete project together, including `clipnest/style.qss`.
 Recreate `.venv` if you move the project and the old environment no longer works.

@@ -41,7 +41,7 @@
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m clipnest.main
+.\launch.bat
 ```
 
 这些命令直接调用虚拟环境中的 Python，无需激活脚本，也无需修改 PowerShell 执行策略。
@@ -49,7 +49,10 @@ python -m venv .venv
 
 以后**双击项目根目录的 `launch.bat`** 即可启动。脚本自动定位项目，优先使用 `.venv`，
 检查 Python、PySide6 和样式文件，失败时显示中文原因及修复方法。
-源码启动会保留一个控制台用于显示错误，直到程序完全退出；使用过程中不要关闭该控制台。
+启动检查时可能短暂出现控制台，检查通过后使用所选环境的 `pythonw.exe` 启动，启动脚本随即结束。
+正常使用无需保持 PowerShell 或命令窗口开启；关闭主窗口后仍通过托盘运行。
+如果启动后没有出现窗口，或程序意外退出，请在 PowerShell 中运行 `.\launch.bat --debug`。
+调试模式保留前台运行和错误输出；默认的独立启动模式无法回传程序启动后的运行错误。
 如果不存在 `.venv`，脚本依次尝试 `py -3`、`python`，不会自动安装依赖或修改系统 Python。
 请保持项目完整，包含 `clipnest/style.qss`；移动项目后若旧虚拟环境失效，需要重新创建 `.venv`。
 
