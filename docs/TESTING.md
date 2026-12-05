@@ -48,6 +48,24 @@ Screenshots use Qt's native Windows font rendering and artificial sample text.
 The small-window screenshot is a local ignored artifact; the README screenshot
 is kept in `docs/images/clipnest.png`.
 
+## Windowless source launcher follow-up (2026-12-05)
+
+After changing `launch.bat` to launch the selected environment's `pythonw.exe`,
+the complete local suite reported **70 passed, 2 skipped**. The two optional native
+Windows tests were not rerun for this launcher-only change.
+
+The actual batch file was tested with isolated fixture projects. Checks confirmed
+the selected `.venv` interpreter, a zero Windows console handle, successful startup
+from a different working directory with Chinese characters/spaces/symbols in the
+project path, and a child process remaining alive after the launcher returned.
+Debug-mode output and failure codes, missing `pythonw.exe`, broken environments,
+missing dependencies, and missing QSS were also checked.
+
+This run used a fresh `--basetemp` directory under ignored `.artifacts/` and
+`-p no:cacheprovider` because existing temporary/cache directories were inaccessible.
+No system permissions were changed. Tests used synthetic fixture modules and did
+not read the real clipboard. The v0.2.0 EXE was not rebuilt for this source-launcher fix.
+
 ## Ordinary tests
 
 From the project folder:
