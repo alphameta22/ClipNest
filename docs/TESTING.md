@@ -66,6 +66,24 @@ This run used a fresh `--basetemp` directory under ignored `.artifacts/` and
 No system permissions were changed. Tests used synthetic fixture modules and did
 not read the real clipboard. The v0.2.0 EXE was not rebuilt for this source-launcher fix.
 
+## v0.2.1 release verification (2026-12-05)
+
+- Complete local suite after the version bump: **70 passed, 2 skipped**.
+- `python -m pip check`: no broken requirements found.
+- PyInstaller directory build completed; the executable contains version `0.2.1`
+  and uses the x64 Windows GUI subsystem.
+- Bundled QSS matches the source. Python, Qt Widgets, the Windows platform plugin,
+  and license files are present. All 233 files passed ZIP integrity verification.
+- The ZIP was extracted to a path containing Chinese characters and spaces. The
+  packaged app created its expected main window on this development Windows 11 PC.
+  A second launch exited successfully while the first instance stayed running.
+- Only the smoke-test processes were terminated for cleanup; this does not verify
+  menu-driven exit. Native clipboard/tray interaction tests were not rerun, and
+  a clean Windows 11 computer without Python is still **not tested**.
+
+Artifact: `ClipNest-v0.2.1-windows-x64.zip`, 46,946,660 bytes.
+SHA-256: `9c14b11cb943e8c44703823bea4d88ea6b4f27cd25d680fdc9ce9c63c09a6af3`.
+
 ## Ordinary tests
 
 From the project folder:

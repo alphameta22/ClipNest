@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 — 2026-12-05
+
+- Start the source app with the selected environment's `pythonw.exe`, then close the launcher so no terminal needs to remain open.
+- Add `launch.bat --debug` for foreground output and error diagnosis.
+- Explain how to repair a missing `pythonw.exe` and retain existing environment/dependency/resource checks.
+- Test detached startup, console-free child processes, debug output, and error handling; update both READMEs.
+- Rebuild the Windows directory bundle with version 0.2.1. Clean Windows 11 testing without Python remains pending.
+
 ## 0.2.0 — 2026-12-01
 
 - Add a system tray with show, pause, resume, and exit actions and visible listening status.

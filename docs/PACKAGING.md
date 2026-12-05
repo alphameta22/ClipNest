@@ -26,7 +26,7 @@ The spec uses `onedir` with a windowed executable and no UPX compression. It inc
 Distribute **all of `dist/ClipNest`**, with `_internal` intact. For example:
 
 ```powershell
-Compress-Archive -LiteralPath .\dist\ClipNest -DestinationPath .\dist\ClipNest-v0.2.0-windows-x64.zip
+Compress-Archive -LiteralPath .\dist\ClipNest -DestinationPath .\dist\ClipNest-v0.2.1-windows-x64.zip
 ```
 
 Do not commit `.venv`, `build`, or `dist` into Git. This project does not automatically
