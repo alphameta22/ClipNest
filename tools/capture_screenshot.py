@@ -36,7 +36,7 @@ def main() -> None:
         "https://doc.qt.io/qtforpython-6/",
         "Little ideas, neatly collected.\n\nClipNest keeps the text you copy close at hand.\nFind a snippet, read it in full, and copy it again.\n\n• Text only, stored in memory\n• Pause whenever you need a moment\n• A fresh start every time you open the app\n\nYour Clipboard, Organized.",
     ]
-    start = datetime(2026, 11, 29, 14, 30, tzinfo=timezone(timedelta(hours=8)))
+    start = datetime(2026, 12, 19, 14, 30, tzinfo=timezone(timedelta(hours=8)))
     for index, text in enumerate(examples):
         window.history.add(text, copied_at=start + timedelta(minutes=index * 3))
     window._refresh_history()
@@ -46,6 +46,17 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     if not window.grab().save(str(output / "clipnest.png")):
         raise RuntimeError("Could not save the screenshot")
+
+    panel = window.quick_panel
+    panel.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    panel.resize(452, 432)
+    panel.refresh()
+    panel.show()
+    panel.search.setFocus()
+    app.processEvents()
+    if not panel.grab().save(str(output / "quick-panel.png")):
+        raise RuntimeError("Could not save the quick panel screenshot")
+    panel.hide()
 
     window.resize(760, 520)
     app.processEvents()

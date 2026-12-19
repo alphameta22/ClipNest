@@ -84,6 +84,43 @@ not read the real clipboard. The v0.2.0 EXE was not rebuilt for this source-laun
 Artifact: `ClipNest-v0.2.1-windows-x64.zip`, 46,946,660 bytes.
 SHA-256: `9c14b11cb943e8c44703823bea4d88ea6b4f27cd25d680fdc9ce9c63c09a6af3`.
 
+## v0.3.0 development preview (2026-12-19)
+
+Verified locally on Windows 11 with Python 3.13.7 and PySide6 6.12.0.
+
+- The original v0.2.1 suite reported **70 passed, 2 skipped** before the changes.
+- The preview suite reported **91 passed, 3 skipped**. A fresh project-local
+  temporary directory and `-p no:cacheprovider` were used. Dependency checks passed.
+- The two opt-in native shortcut and tray tests passed separately using synthetic
+  clipboard data. The real system clipboard round-trip test was not run.
+- The shortcut test registers a temporary Ctrl+Alt+Shift+9 binding with Windows,
+  verifies that a conflicting registration fails, and posts a WM_HOTKEY message
+  directly to the hidden test window. Qt handles selection, copying and cleanup.
+  The test checks that the combination can be registered again after exit.
+- Windows denied foreground activation to the background test runner. Focus
+  restoration and switching away were covered with isolated tests. A physical
+  shortcut from another foreground application and cross-app focus return still
+  need a manual check.
+- Rendered the main window at 1080 × 720 and 760 × 520 and the quick panel at
+  452 × 432 logical pixels using synthetic examples. Screen placement tests
+  include negative coordinates and taskbar edges.
+- A PyInstaller x64 GUI preview was built in a separate directory. Verified its
+  embedded version, new modules, QSS, runtime, licenses and all 235 ZIP entries.
+  Extracted to a path containing Chinese characters and spaces. The EXE opened,
+  stayed alive on close, opened and dismissed the panel via posted WM_HOTKEY
+  messages, and restored its original window on another launch. The test process
+  was then terminated. This did not test packaged tray-menu exit or a clean PC.
+
+To exercise the two native tests that use a synthetic clipboard, open a fresh
+PowerShell in the project folder and run
+
+```powershell
+$env:QT_QPA_PLATFORM = 'windows'
+$env:CLIPNEST_TEST_NATIVE_SHORTCUT = '1'
+$env:CLIPNEST_TEST_NATIVE_TRAY = '1'
+.\.venv\Scripts\python.exe -m pytest -q tests/test_windows_shortcut.py tests/test_windows_tray.py
+```
+
 ## Ordinary tests
 
 From the project folder:
@@ -107,13 +144,16 @@ The suite covers:
 - Repeated and simultaneous starts; lock recovery after a process crash.
 - A secondary or failed startup never constructs a clipboard listener.
 - Windows launcher success/error paths without installing any dependencies into the system environment.
+- Shortcut registration, conflict handling, preference saving, disabling and cleanup.
+- Quick-panel keyboard and click paths, IME composition, pause state, cancellation and copy retry.
+- Full-text matches beyond the initial summary, Unicode case folding and stable selection.
 - Layout controls at three window sizes.
 
 Ordinary tests do not subscribe to the Windows system clipboard. `conftest.py`
 selects Qt's offscreen platform by default and supplies `FakeClipboard` to the
 window.
 
-## Optional native Windows tests
+## Optional native Windows clipboard test
 
 This test **temporarily changes the real clipboard**. It copies synthetic text
 from a separate Qt process, verifies recording while hidden and re-copying, then

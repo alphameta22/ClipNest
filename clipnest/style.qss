@@ -5,7 +5,7 @@ QLabel#brand {
     font-size: 19px; font-weight: 700;
 }
 QLabel#title { font-size: 25px; font-weight: 700; }
-QLabel#muted { color: #717c90; }
+QLabel#muted { color: #596b84; }
 QLabel#sectionTitle { font-size: 17px; font-weight: 600; }
 QLabel#count {
     background: #f0f3f8; color: #68768e; border-radius: 8px;
@@ -30,13 +30,6 @@ QLineEdit {
 }
 QLineEdit:focus { border: 1px solid #7e9df4; background: white; }
 QListWidget { background: white; border: none; outline: none; }
-QListWidget::item {
-    background: #f8f9fc; color: #49566e; border: 1px solid transparent;
-    border-radius: 9px; padding: 9px 12px;
-}
-QListWidget::item:hover { background: #f0f4fc; }
-QListWidget::item:selected { background: #edf2ff; border: 1px solid #cbd9ff; color: #234b9b; }
-QListWidget:focus::item:selected { border: 1px solid #8ba7f2; }
 QPlainTextEdit { background: white; border: none; padding: 8px 0; font-size: 14px; }
 QPushButton {
     background: white; border: 1px solid #dce2ec; border-radius: 8px;
@@ -61,3 +54,34 @@ QScrollBar::handle:vertical { background: #ccd4e3; border-radius: 3px; min-heigh
 QScrollBar::handle:vertical:hover { background: #a9b7cf; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0px; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
+
+QPushButton#shortcutButton {
+    background: #edf2fe; color: #3159b5; padding: 6px 10px;
+    border: 1px solid #dbe5fb; font-size: 12px;
+}
+QPushButton#shortcutButton:hover, QPushButton#shortcutButton:focus {
+    background: #e2ebff; border-color: #96b1f0;
+}
+QFrame#quickCard { background: white; border: 1px solid #d6dfed; border-radius: 16px; }
+QLabel#quickBrand {
+    background: #325de7; color: white; border-radius: 9px;
+    font-size: 12px; font-weight: 700;
+}
+QLabel#quickStatus { color: #197045; padding: 3px 6px; font-size: 12px; }
+QLabel#quickStatus[paused="true"] { color: #995d0c; }
+QPushButton#quickClose {
+    background: transparent; color: #516581; padding: 0;
+    border: none; border-radius: 6px; font-size: 20px; font-weight: 400;
+}
+QPushButton#quickClose:hover { background: #eef2f9; }
+QLineEdit#quickSearch { font-size: 14px; }
+QLabel#quickCaption { color: #526681; font-size: 12px; font-weight: 600; padding-left: 3px; }
+QLabel#keycap {
+    color: #415573; background: #f5f7fc; border: 1px solid #dce3ee;
+    font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px;
+}
+QLabel#quickHint { color: #596b84; font-size: 12px; }
+QDialog { background: #ffffff; }
+QComboBox { background: white; padding: 7px 10px; border: 1px solid #dce2ec; border-radius: 7px; }
+QComboBox:disabled { background: #f6f7fa; color: #8894a6; }
+QLabel#shortcutMessage { color: #596b84; }

@@ -27,8 +27,26 @@ content is included in this screenshot.*
 - Pause, resume, show the window, or fully exit from the tray menu.
 - Start with `launch.bat`; repeated launches restore the existing instance.
 
-ClipNest is a learning-focused first open-source project. Version 0.2.1 keeps its
-history in memory and handles text only.
+The **v0.3.0 development preview** adds the quick panel. History is still text-only
+and kept in memory. The published v0.2.1 download does not include the panel.
+
+## Quick panel
+
+Press **Ctrl+Alt+V** while ClipNest is running, including when the main window
+is hidden in the tray. The panel opens near the pointer. Start typing to search
+all your clips, use **↑ / ↓** to select, then press **Enter** or click a result
+to copy its full text. Use **Ctrl+V** in your destination app to paste.
+
+<img src="docs/images/quick-panel.png" alt="Quick panel with a search box, recent clips and keyboard hints" width="452">
+
+Press **Esc** or repeat the shortcut to cancel. Switching to another window
+also dismisses the panel. A failed copy leaves your selection available to retry.
+The panel shares the main window's history and listening state but has its own search.
+
+Click **Shortcut** at the bottom of the main window to change or disable the
+global shortcut. Pick a combination you don't already use in another program.
+If Windows rejects it, your previous binding stays active. The **Quick panel**
+button and the tray menu work even when the shortcut is disabled or unavailable.
 
 ## Requirements
 
@@ -65,7 +83,7 @@ Recreate `.venv` if you move the project and the old environment no longer works
 
 ### Windows EXE
 
-Download the Windows ZIP from [the v0.2.1 release](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.1),
+For the published version, download the Windows ZIP from [the v0.2.1 release](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.1),
 or create a directory-based Windows build using the instructions below.
 Run `ClipNest.exe` from the complete output folder; keep `_internal` alongside it.
 The bundle includes Python and Qt. A local build has been tested on the development
@@ -89,7 +107,7 @@ Double-click the tray icon, choose **Show ClipNest**, or start ClipNest again to
 restore it. Windows may put the icon under the taskbar's hidden-icons arrow.
 
 The tray tooltip and menu show **Listening** or **Paused**. The menu includes
-**Pause listening**, **Resume listening**, and **Exit ClipNest**. Choose **Exit
+**Quick panel**, **Pause listening**, **Resume listening**, and **Exit ClipNest**. Choose **Exit
 ClipNest** to stop the process and discard history. If no system tray is available,
 the footer explains that closing the window exits instead. No startup registration
 is created.
@@ -99,6 +117,10 @@ is created.
 - Clipboard history is processed locally and held only in process memory. ClipNest
   has no database, content files, analytics, uploads, or cloud sync.
 - Clipboard text is never written to application debug logs.
+- Changing or disabling the shortcut saves only the shortcut preference to
+  `%LOCALAPPDATA%\ClipNest\settings.ini`. Windows delivers the registered
+  combination to the app. ClipNest does not install a keyboard hook, record
+  keystrokes, save search queries, or simulate pasting into other apps.
 - Hiding the window does not clear history or pause listening. Use the tray menu
   to pause before copying sensitive text, or fully exit when finished.
 - A per-user lock file in `%LOCALAPPDATA%\ClipNest\instance.lock` contains process
@@ -130,7 +152,7 @@ Install the separate development requirements and run pytest:
 
 Ordinary tests use offscreen Qt windows, an isolated fake clipboard/tray, real
 subprocesses for instance-lock tests, and temporary projects for the batch launcher.
-They never read or modify the system clipboard. Native Windows clipboard and tray
+They never read or modify the system clipboard. Native Windows clipboard, hotkey and tray
 tests are skipped unless explicitly enabled. See [the verification record](docs/TESTING.md) for the
 commands, actual local results, and limitations.
 
@@ -164,6 +186,10 @@ ClipNest/
 │   ├── __init__.py             # Version
 │   ├── main.py                 # QApplication and startup
 │   ├── main_window.py          # Widgets, signals, clipboard interaction
+│   ├── quick_panel.py          # Quick search, selection and focus return
+│   ├── clip_list.py            # History rows shared by both views
+│   ├── global_shortcut.py      # Windows hotkey registration and preferences
+│   ├── shortcut_dialog.py      # Change or disable the global shortcut
 │   ├── system_tray.py          # Tray icon, menu and listening status
 │   ├── single_instance.py      # Per-user lock and local restore requests
 │   ├── clipboard_history.py    # Pure Python history rules
@@ -198,8 +224,10 @@ native clipboard APIs are used.
 
 ## Current limits
 
-- No persistent history, images, file history, global hotkeys, installer,
+- No persistent history, images, file history, installer,
   or cloud sync in this version.
+- Windows controls foreground activation. If focus does not return, select
+  the destination window before pressing Ctrl+V.
 - The UI is currently English; it can capture and display Unicode text.
 - The limit is 100 entries, not a byte quota. Very large text can consume noticeable
   memory or take time to display.

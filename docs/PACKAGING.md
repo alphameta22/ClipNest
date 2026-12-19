@@ -54,7 +54,12 @@ On a clean Windows 11 x64 VM or PC without Python or Qt installed:
 4. Close ClipNest's window, copy another sample, and restore it by double-clicking its tray icon.
 5. Right-click the tray icon. Pause, copy a sample, resume, and confirm the paused sample was not imported.
 6. Launch the EXE repeatedly, including while hidden. Confirm one listener/window remains.
-7. Choose **Exit ClipNest**. Confirm its process is gone, then reopen and confirm history is empty.
-8. Record the Windows version, bundle SHA-256, observed results and any error messages in `TESTING.md`.
+7. For v0.3 and later, put the cursor in Notepad, leave ClipNest hidden, and press Ctrl+Alt+V.
+   Search for a sample, use the arrow keys, press Enter, then Ctrl+V. Check that the
+   correct original text appears in Notepad. Repeat near a screen edge and cancel with Esc.
+8. Change the shortcut, disable it and check that the tray still opens the panel.
+   Restore your preferred shortcut and check that the setting survives a restart.
+9. Choose **Exit ClipNest**. Confirm its process is gone, then reopen and confirm history is empty.
+10. Record the Windows version, bundle SHA-256, observed results and any error messages in `TESTING.md`.
 
 只上传测试结论和人工示例，不保存或分享个人剪贴板内容。此清单描述待执行步骤，不代表已经通过。

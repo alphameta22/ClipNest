@@ -55,6 +55,7 @@ def main() -> int:
         app.aboutToQuit.connect(tray.shutdown)
         app.aboutToQuit.connect(instance.close)
         window.show()
+        window.enable_shortcut()
         return app.exec()
     except (InstanceError, OSError, RuntimeError) as error:
         QMessageBox.critical(None, "ClipNest 启动失败", f"无法启动 ClipNest。\n\n{error}")

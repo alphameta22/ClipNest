@@ -11,6 +11,8 @@
 5. `tests/test_main_window.py`：怎样测试真正的按钮，同时隔离系统剪贴板。
 6. `clipnest/system_tray.py`：托盘菜单如何复用窗口的暂停、恢复与退出操作。
 7. `clipnest/single_instance.py`：两个进程如何避免重复监听，并通知已有窗口重新显示。
+8. `clipnest/global_shortcut.py` 与 `clipnest/shortcut_dialog.py` 处理快捷键注册、冲突和设置。
+9. `clipnest/quick_panel.py` 与 `clipnest/clip_list.py` 展示同一份记录，并处理键盘和鼠标操作。
 
 ## 一个复制动作发生后
 
@@ -89,6 +91,37 @@ Windows 的本地管道本身不能保证只有一个服务器，所以不能只
 这些 Qt 类已经随 PySide6 提供，不需要新增第三方运行依赖。锁文件不保存剪贴板内容。
 
 新增文件按职责分开：托盘、单实例和打包脚本各自很小，原来的历史模型保持不变。
+
+## v0.3 开发预览版的快捷面板
+
+试着在托盘运行时按一次 Ctrl+Alt+V，输入关键字，再按 ↓ 和 Enter。
+
+```mermaid
+flowchart LR
+    A[Windows 发送 WM_HOTKEY] --> B[MainWindow.nativeEvent]
+    B --> C[打开或收起 QuickPanel]
+    C --> D[按关键词查找历史]
+    D --> E[选中记录的稳定 ID]
+    E --> F[MainWindow.copy_entry]
+    F -->|写入成功| G[收起并尝试恢复焦点]
+    F -->|写入失败| H[保留搜索词和选中项]
+```
+
+主窗口通过单实例检查后，才会调用 Windows 的
+[RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey)
+注册一个组合键。窗口隐藏时仍然存在，因此还可以接收
+[WM_HOTKEY](https://learn.microsoft.com/en-us/windows/win32/inputdev/wm-hotkey)。
+Qt 在 `nativeEvent` 中转交这条消息，程序核对窗口和注册编号后再打开面板。
+这里使用 Python 标准库 `ctypes`，无需额外的键盘监听库。
+
+改键时先用另一个编号申请新组合。Windows 拒绝时，原组合仍能用。保存设置成功后才释放旧编号。
+禁用或退出时会注销当前快捷键。只有改键或禁用的偏好写入本地设置文件。
+
+两个窗口共用 `ClipboardHistory` 和复制操作，分别维护自己的搜索词和选中项。
+小窗只拿稳定 ID 去查原文，能避免复制到截断的摘要，也不会改变主窗口正在预览的内容。
+收起时清空小窗的搜索词和列表。复制后，若小窗仍持有前台焦点，程序会尝试把焦点交还原窗口。
+[Windows 可能限制切换前台窗口](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setforegroundwindow)，
+因此仍由用户在目标程序中按 Ctrl+V。
 
 ## Git 流程
 
