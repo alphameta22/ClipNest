@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QMimeData, Qt, QTimer, Signal
 from PySide6.QtGui import QClipboard, QCloseEvent
 from PySide6.QtWidgets import (
     QApplication,
@@ -10,8 +10,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QListWidget,
-    QListWidgetItem,
     QMainWindow,
     QPlainTextEdit,
     QPushButton,
@@ -22,7 +20,11 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from clipnest.clip_list import ClipList
 from clipnest.clipboard_history import ClipboardEntry, ClipboardHistory
+from clipnest.global_shortcut import DEFAULT_SHORTCUT, OFF, GlobalShortcut
+from clipnest.quick_panel import QuickPanel
+from clipnest.shortcut_dialog import ShortcutDialog
 
 # A small marker distinguishes our own copies, including delayed Qt signals.
 INTERNAL_COPY_MIME = "application/x-clipnest-internal-copy"
@@ -38,6 +40,7 @@ class MainWindow(QMainWindow):
         self.history = ClipboardHistory()
         self.clipboard = clipboard if clipboard is not None else QApplication.clipboard()
         self._closed = False
+        self.shortcut: GlobalShortcut | None = None
         self.tray_icon: QSystemTrayIcon | None = None
         self.setWindowTitle("ClipNest — Your Clipboard, Organized.")
         self.resize(1080, 720)
@@ -47,6 +50,7 @@ class MainWindow(QMainWindow):
         )
 
         self._build_ui()
+        self.quick_panel = QuickPanel(self.history, self.copy_entry, self.styleSheet())
         self._connect_signals()
         self._refresh_history()
         self._update_listening_state()
@@ -83,6 +87,9 @@ class MainWindow(QMainWindow):
         self.pause_button = QPushButton("Pause")
         self.pause_button.setMinimumWidth(104)
         header.addWidget(self.pause_button)
+        self.panel_button = QPushButton("Quick panel")
+        self.panel_button.setObjectName("primaryButton")
+        header.addWidget(self.panel_button)
         root.addLayout(header)
 
         self.splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -116,12 +123,8 @@ class MainWindow(QMainWindow):
         left_layout.addWidget(self.search_input)
 
         self.history_stack = QStackedWidget()
-        self.history_list = QListWidget()
+        self.history_list = ClipList()
         self.history_list.setAccessibleName("Clipboard history")
-        self.history_list.setSpacing(4)
-        self.history_list.setUniformItemSizes(True)
-        self.history_list.setTextElideMode(Qt.TextElideMode.ElideRight)
-        self.history_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.history_stack.addWidget(self.history_list)
         self.empty_label = QLabel()
         self.empty_label.setObjectName("emptyState")
@@ -183,7 +186,13 @@ class MainWindow(QMainWindow):
         footer_row.addWidget(self.footer, 1)
         self.feedback_label = QLabel()
         self.feedback_label.setObjectName("feedback")
+        self.feedback_label.setWordWrap(True)
         footer_row.addWidget(self.feedback_label)
+        self.shortcut_button = QPushButton(f"Shortcut  ·  {DEFAULT_SHORTCUT}")
+        self.shortcut_button.setObjectName("shortcutButton")
+        self.shortcut_button.setToolTip("Change or disable the global shortcut")
+        self.shortcut_button.setAccessibleName("Configure global shortcut")
+        footer_row.addWidget(self.shortcut_button)
         root.addLayout(footer_row)
         self.feedback_timer = QTimer(self)
         self.feedback_timer.setSingleShot(True)
@@ -194,6 +203,8 @@ class MainWindow(QMainWindow):
         # We deliberately do not read the existing clipboard at startup.
         self.clipboard.dataChanged.connect(self._on_clipboard_changed)
         self.pause_button.clicked.connect(self._toggle_listening)
+        self.panel_button.clicked.connect(self.show_quick_panel)
+        self.shortcut_button.clicked.connect(self._edit_shortcut)
         self.search_input.textChanged.connect(self._refresh_history)
         self.history_list.currentItemChanged.connect(self._show_selection)
         self.copy_button.clicked.connect(self._copy_selected)
@@ -225,26 +236,13 @@ class MainWindow(QMainWindow):
             self._refresh_history()
 
     def _selected_entry(self) -> ClipboardEntry | None:
-        item = self.history_list.currentItem()
-        return self.history.get(item.data(Qt.ItemDataRole.UserRole)) if item else None
+        entry_id = self.history_list.selected_id()
+        return self.history.get(entry_id) if entry_id is not None else None
 
     def _refresh_history(self) -> None:
-        selected = self._selected_entry()
-        selected_id = selected.id if selected else None
         matches = self.history.search(self.search_input.text())
-        self.history_list.blockSignals(True)
-        self.history_list.clear()
-        selected_row = 0
-        for index, entry in enumerate(matches):
-            timestamp = entry.copied_at.strftime("%b %d · %H:%M:%S")
-            item = QListWidgetItem(f"{entry.summary}\n{timestamp}")
-            item.setData(Qt.ItemDataRole.UserRole, entry.id)
-            item.setSizeHint(QSize(100, 72))
-            self.history_list.addItem(item)
-            if entry.id == selected_id:
-                selected_row = index
+        self.history_list.populate(matches, self.search_input.text())
         if matches:
-            self.history_list.setCurrentRow(selected_row)
             self.history_stack.setCurrentWidget(self.history_list)
         else:
             if self.history.items:
@@ -255,11 +253,12 @@ class MainWindow(QMainWindow):
                 message = "No clips yet.\n\nCopy text in any app to get started."
             self.empty_label.setText(message)
             self.history_stack.setCurrentWidget(self.empty_label)
-        self.history_list.blockSignals(False)
         count = len(self.history.items)
         self.count_label.setText(f"{count} / {self.history.max_items}")
         self.clear_button.setEnabled(count > 0)
         self._show_selection()
+        if self.quick_panel.isVisible():
+            self.quick_panel.refresh()
 
     def _show_selection(self) -> None:
         entry = self._selected_entry()
@@ -277,21 +276,26 @@ class MainWindow(QMainWindow):
         self.text_stats.setText(f"{len(entry.text):,} characters  ·  {lines:,} lines")
 
     def _copy_selected(self) -> None:
-        entry = self._selected_entry()
-        if entry is None:
-            return
+        entry_id = self.history_list.selected_id()
+        if entry_id is not None:
+            self.copy_entry(entry_id)
+
+    def copy_entry(self, entry_id: int) -> bool:
+        """Both views copy the original text, even when the displayed row is elided."""
+        entry = self.history.get(entry_id)
+        if self._closed or entry is None:
+            return False
         mime = QMimeData()
         mime.setText(entry.text)
         mime.setData(INTERNAL_COPY_MIME, b"1")
         try:
             self.clipboard.setMimeData(mime)
             current = self.clipboard.mimeData()
-            if current is not None and current.hasText() and current.text() == entry.text:
-                self._notify("Copied to clipboard.")
-            else:
-                self._notify("Couldn't copy. Please try again.")
+            copied = current is not None and current.hasText() and current.text() == entry.text
         except RuntimeError:
-            self._notify("Couldn't copy. Please try again.")
+            copied = False
+        self._notify("Copied to clipboard." if copied else "Couldn't copy. Please try again.")
+        return copied
 
     def _delete_selected(self) -> None:
         entry = self._selected_entry()
@@ -334,8 +338,48 @@ class MainWindow(QMainWindow):
         self.tray_icon = icon
         self.footer.setText("Local only  ·  Close hides to tray  ·  Exit clears history")
 
+    def enable_shortcut(self, settings_path: Path | None = None) -> None:
+        if self.shortcut is None and not self._closed:
+            self.shortcut = GlobalShortcut(int(self.winId()), self._toggle_panel, settings_path)
+            self._update_shortcut()
+
+    def nativeEvent(self, event_type, message):
+        if self.shortcut and self.shortcut.handle_message(event_type, message):
+            return True, 0
+        return super().nativeEvent(event_type, message)
+
+    def _update_shortcut(self) -> None:
+        if self.shortcut.error:
+            self.shortcut_button.setText("Shortcut unavailable  ·  Change")
+            self._notify(self.shortcut.error)
+        else:
+            self.shortcut_button.setText(f"Shortcut  ·  {self.shortcut.active}")
+        hint = self.shortcut.active if self.shortcut.active != OFF else "Search and copy a clip"
+        self.panel_button.setToolTip(hint)
+
+    def _edit_shortcut(self) -> None:
+        if self.shortcut is not None:
+            dialog = ShortcutDialog(self.shortcut, self)
+            if dialog.exec():
+                self._update_shortcut()
+                self.feedback_label.clear()
+            dialog.deleteLater()
+
+    def _toggle_panel(self) -> None:
+        if self._closed:
+            return
+        if self.quick_panel.isVisible():
+            self.quick_panel.dismiss()
+        else:
+            self.show_quick_panel()
+
+    def show_quick_panel(self) -> None:
+        if not self._closed and QApplication.activeModalWidget() is None:
+            self.quick_panel.open_near_cursor()
+
     def restore(self) -> None:
         if not self._closed:
+            self.quick_panel.hide()
             if self.isMinimized():
                 self.showNormal()
             else:
@@ -348,6 +392,10 @@ class MainWindow(QMainWindow):
         if self._closed:
             return
         self._closed = True
+        if self.shortcut:
+            self.shortcut.close()
+        self.quick_panel.hide()
+        self.quick_panel.deleteLater()
         self.clipboard.dataChanged.disconnect(self._on_clipboard_changed)
         self.history.clear()
         self.search_input.clear()

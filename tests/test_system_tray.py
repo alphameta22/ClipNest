@@ -110,6 +110,19 @@ def test_window_pause_button_updates_tray(window, tray):
     assert tray.pause_action.isEnabled()
 
 
+def test_quick_panel_works_while_main_window_is_in_tray(window, clipboard, tray):
+    window.close()
+    clipboard.setText("in tray")
+    tray.quick_action.trigger()
+    assert window.quick_panel.isVisible()
+    assert not window.isVisible()
+    assert window.quick_panel.results.count() == 1
+    tray.pause_action.trigger()
+    assert "Paused" in window.quick_panel.status.text()
+    tray.show_action.trigger()
+    assert window.isVisible() and not window.quick_panel.isVisible()
+
+
 @pytest.mark.parametrize("minimized", [False, True])
 def test_double_click_restores_hidden_or_minimized_window(window, tray, minimized):
     if minimized:

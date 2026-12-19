@@ -50,6 +50,7 @@ class SystemTray(QObject):
         self.status_action.setEnabled(False)
         self.menu.addSeparator()
         self.show_action = self.menu.addAction("Show ClipNest", window.restore)
+        self.quick_action = self.menu.addAction("Quick panel", window.show_quick_panel)
         self.pause_action = self.menu.addAction("Pause listening", lambda: window.set_paused(True))
         self.resume_action = self.menu.addAction("Resume listening", lambda: window.set_paused(False))
         self.menu.addSeparator()

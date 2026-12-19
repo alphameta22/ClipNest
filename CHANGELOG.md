@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 — 2026-12-19
+
+- Open a search panel near the cursor with Ctrl+Alt+V, the main window or the tray.
+- Select a result with the arrow keys and press Enter to copy, or click a result. Escape cancels.
+- Change or disable the global shortcut. Preserve the existing binding on a conflict.
+- Share session history and pause state across both views. Keep panel searches separate.
+- Show context around matches in longer clips and keep timestamps visible on narrow rows.
+- Add isolated panel and shortcut tests and an optional Windows message-delivery check.
+
 ## 0.2.1 — 2026-12-05
 
 - Start the source app with the selected environment's `pythonw.exe`, then close the launcher so no terminal needs to remain open.

@@ -106,6 +106,16 @@ def test_short_multiline_summary_is_one_line():
     assert entry.text == "one\n\t two"
 
 
+def test_excerpt_follows_unicode_match_and_keeps_original_spelling():
+    text = "ß" * 100 + " first line\r\nStraße 中文 " + "end " * 100
+    entry = ClipboardHistory().add(text)
+    excerpt = entry.excerpt(" STRASSE ")
+    assert "Straße 中文" in excerpt
+    assert excerpt.startswith("…") and excerpt.endswith("…")
+    assert len(excerpt) <= 80 and "\n" not in excerpt
+    assert entry.text == text
+
+
 @pytest.mark.parametrize("limit", [0, -1])
 def test_invalid_limit_is_rejected(limit):
     with pytest.raises(ValueError):

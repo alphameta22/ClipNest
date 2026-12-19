@@ -5,7 +5,7 @@
 一个使用 Python 和 PySide6 编写的 Windows 本地剪贴板历史工具。
 保存程序运行期间复制的文本，方便搜索、查看完整内容和重新复制。
 
-[English](README.md)
+[下载 Windows x64 版 v0.3.0](https://github.com/alphameta22/ClipNest/releases/download/v0.3.0/ClipNest-v0.3.0-windows-x64.zip) · [更新说明](https://github.com/alphameta22/ClipNest/releases/tag/v0.3.0) · [English](README.md)
 
 ![ClipNest 桌面界面](docs/images/clipnest.png)
 
@@ -16,7 +16,8 @@
 - 自动监听新的文本复制，最新记录显示在顶部，并显示本地时间。
 - 最多保留 100 条记录，自动移除最旧的记录。
 - 忽略空文本、纯空白文本和连续相同的记录。
-- 搜索完整内容，不区分大小写。
+- 按 **Ctrl+Alt+V** 在鼠标附近呼出快捷面板。
+- 搜索全文时不区分大小写，列表直接显示关键词附近的片段。
 - 列表展示摘要，右侧查看完整文本。
 - 重新复制历史文本；程序自己的复制操作不会重复入库。
 - 暂停/恢复监听、删除单条记录、一键清空。
@@ -25,15 +26,40 @@
 - 托盘菜单提供显示窗口、暂停、恢复与完全退出。
 - 双击 `launch.bat` 启动；重复启动会唤回已有窗口。
 
-这是一个以练习完整开发流程为目标的开源项目。0.2.1 版只处理文本，历史记录只保存在内存中。
+## 快捷面板
 
-## 环境要求
+ClipNest 运行时按 **Ctrl+Alt+V**，主窗口隐藏在托盘时也能在鼠标附近呼出小窗。
+直接输入关键词搜索全文，按 **↑ / ↓** 选择，按 **Enter** 或单击记录复制完整原文。
+回到需要粘贴的位置按 **Ctrl+V** 即可。
+
+<img src="docs/images/quick-panel.png" alt="显示搜索框、最近复制记录和按键提示的快捷面板" width="452">
+
+按 **Esc**、再次按快捷键或切换到其他窗口都能收起面板。复制失败时保留选中记录，可直接重试。
+小窗与主窗口共用历史记录和暂停状态，各自的搜索互不影响。
+
+点击主窗口底部的 **Shortcut** 可修改或禁用全局快捷键。建议避开其他软件的常用组合。
+如果新组合注册失败，原快捷键仍可用。快捷键被占用或禁用时，仍可用主窗口和托盘菜单中的
+**Quick panel** 打开小窗。
+
+## 直接运行 Windows 版
+
+下载 **[ClipNest-v0.3.0-windows-x64.zip](https://github.com/alphameta22/ClipNest/releases/download/v0.3.0/ClipNest-v0.3.0-windows-x64.zip)**，
+完整解压后双击 `ClipNest.exe`。请保留旁边的 `_internal` 文件夹。
+[发布页](https://github.com/alphameta22/ClipNest/releases/tag/v0.3.0) 提供 `SHA256SUMS.txt` 校验文件。
+GitHub 自动生成的“Source code”压缩包只包含源码。
+
+如果旧版仍在运行，请先保存需要保留的内容，再从旧版托盘菜单选择 **Exit ClipNest**。
+退出会清空本次运行的历史记录。
+
+程序包包含 Python 和 Qt，已在开发电脑验证启动。**尚未在未安装 Python 的干净 Windows 11 环境完成验收。**
+
+## 源码运行环境
 
 - Windows 11，64 位。
 - Python 3.13，64 位；实际开发和测试版本为 3.13.7。
 - 第一次安装依赖需要网络；程序运行时不联网。
 
-## 安装与运行
+## 从源码安装与运行
 
 下载仓库 ZIP 后解压，或者使用 Git 克隆仓库。
 在**包含本 README 的项目文件夹中**打开 PowerShell，依次执行：
@@ -56,14 +82,6 @@ python -m venv .venv
 如果不存在 `.venv`，脚本依次尝试 `py -3`、`python`，不会自动安装依赖或修改系统 Python。
 请保持项目完整，包含 `clipnest/style.qss`；移动项目后若旧虚拟环境失效，需要重新创建 `.venv`。
 
-### Windows EXE
-
-从 [v0.2.1 发布页](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.1)
-下载 `ClipNest-v0.2.1-windows-x64.zip`，完整解压后运行其中的 `ClipNest.exe`。
-也可以按下方说明自行构建。GitHub 自动提供的“Source code”压缩包只有源码，请注意区分。
-必须保留同目录的 `_internal` 文件夹。打包结果包含 Python 和 Qt。
-目前已在开发电脑运行检查，**尚未在未安装 Python 的干净 Windows 11 环境完成验收**。
-
 ## 使用方法
 
 1. 启动后状态显示 **Listening（监听中）**，历史列表为空。
@@ -79,7 +97,7 @@ python -m venv .venv
 Windows 可能把图标放在任务栏的“显示隐藏的图标”箭头中。
 
 托盘提示和菜单会显示 **Listening（监听中）** 或 **Paused（已暂停）**。
-菜单提供 **Pause listening（暂停）**、**Resume listening（恢复）** 和
+菜单提供 **Quick panel（快捷面板）**、**Pause listening（暂停）**、**Resume listening（恢复）** 和
 **Exit ClipNest（完全退出）**。只有完全退出才结束进程并清空内存历史。
 如果系统托盘不可用，底部会提示“关闭即退出”，避免留下无法操作的后台程序。默认不开机自启动。
 
@@ -87,6 +105,8 @@ Windows 可能把图标放在任务栏的“显示隐藏的图标”箭头中。
 
 - 历史内容仅在本地进程内存中保存，不写数据库、不写内容文件、不上传，没有统计追踪或云同步。
 - 不把剪贴板文本写入应用调试日志。
+- 修改或禁用快捷键后，只有快捷键偏好会写到 `%LOCALAPPDATA%\ClipNest\settings.ini`。
+  Windows 负责通知程序已注册的组合键。程序不安装键盘钩子，不记录按键，不保存搜索词，不模拟粘贴。
 - 隐藏窗口不会清空历史或自动暂停。复制敏感内容前请从窗口或托盘暂停；用完后可完全退出。
 - `%LOCALAPPDATA%\ClipNest\instance.lock` 只保存用于单实例检查的进程信息，不包含剪贴板内容。
   正常退出会移除锁文件，崩溃后由 Qt 检查失效锁。本地进程通信只传递固定的“显示窗口”请求和确认，
@@ -106,7 +126,7 @@ Windows 可能把图标放在任务栏的“显示隐藏的图标”箭头中。
 ```
 
 普通测试使用离屏 Qt 窗口、模拟剪贴板/托盘、真实子进程测试单实例，以及临时项目测试启动脚本，
-不读取或修改系统剪贴板。真实 Windows 剪贴板和原生托盘测试默认跳过，需要单独启用。
+不读取或修改系统剪贴板。原生 Windows 快捷键、系统剪贴板和托盘测试默认跳过，需要单独启用。
 实际验证结果与操作命令见 [测试记录](docs/TESTING.md)。
 
 仓库包含 Windows + Python 3.13 的 GitHub Actions 测试配置。
@@ -136,6 +156,10 @@ ClipNest/
 │   ├── __init__.py             # 版本号
 │   ├── main.py                 # QApplication 与启动入口
 │   ├── main_window.py          # 窗口、信号与剪贴板交互
+│   ├── quick_panel.py          # 快捷搜索、选择与焦点恢复
+│   ├── clip_list.py            # 主窗口与小窗共用的历史列表
+│   ├── global_shortcut.py      # Windows 快捷键注册和偏好设置
+│   ├── shortcut_dialog.py      # 修改或关闭全局快捷键
 │   ├── system_tray.py          # 托盘、菜单与监听状态
 │   ├── single_instance.py      # 单实例锁与本地恢复窗口请求
 │   ├── clipboard_history.py    # 纯 Python 历史规则
@@ -170,7 +194,8 @@ ClipNest/
 
 ## 当前限制
 
-- 暂无持久化、图片与文件历史、全局快捷键、安装器或云同步。
+- 暂无历史持久化、图片与文件历史、安装器或云同步。
+- Windows 可能限制前台窗口切换。如果焦点未自动恢复，请先选中目标窗口再按 Ctrl+V。
 - 界面当前为英文，可以记录和展示中文等 Unicode 文本。
 - 限制的是 100 条记录，不是总字节数；超大文本可能占用较多内存或影响显示速度。
 - 监听依赖来源程序的剪贴板格式，以及 Qt/Windows 的通知；读取失败时会显示提示，并等待下一次变化。

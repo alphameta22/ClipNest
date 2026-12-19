@@ -14,11 +14,31 @@ class ClipboardEntry:
 
     @property
     def summary(self) -> str:
-        # Inspect only a small prefix; keep the complete original text untouched.
-        prefix = " ".join(self.text[:200].split())
-        if len(prefix) > 80 or len(self.text) > 200:
-            return prefix[:79] + "…"
-        return prefix
+        return self.excerpt("")
+
+    def excerpt(self, query: str) -> str:
+        """Show the match even when it is far beyond the start of a long clip."""
+        start = 0
+        needle = query.strip().casefold()
+        if needle:
+            folded = self.text.casefold()
+            position = folded.find(needle)
+            if position > 10:
+                if len(folded) != len(self.text):
+                    # Case folding can expand a character, e.g. ß to ss.
+                    offset = 0
+                    for index, char in enumerate(self.text):
+                        offset += len(char.casefold())
+                        if offset > position:
+                            position = index
+                            break
+                start = max(0, position - 8)
+        sample = " ".join(self.text[start:start + 200].split())
+        if start:
+            sample = "…" + sample
+        if len(sample) > 80 or len(self.text) > start + 200:
+            return sample[:79] + "…"
+        return sample
 
 
 class ClipboardHistory:
@@ -72,4 +92,6 @@ class ClipboardHistory:
 
     def search(self, query: str) -> list[ClipboardEntry]:
         needle = query.strip().casefold()
+        if not needle:
+            return self._items.copy()
         return [entry for entry in self._items if needle in entry.text.casefold()]
