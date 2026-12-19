@@ -121,6 +121,26 @@ $env:CLIPNEST_TEST_NATIVE_TRAY = '1'
 .\.venv\Scripts\python.exe -m pytest -q tests/test_windows_shortcut.py tests/test_windows_tray.py
 ```
 
+## v0.3.0 release verification (2026-12-19)
+
+The final build embeds version `0.3.0`. The local Windows suite reported
+**91 passed, 3 skipped**. The optional Windows shortcut and tray tests both
+passed in a separate run using synthetic clipboard data. The real clipboard
+round trip was not rerun. `pip check` found no broken requirements.
+
+Verified the x64 GUI executable, all four quick-panel modules, the bundled QSS,
+runtime files and license notices. All 235 ZIP entries passed integrity checks.
+The extracted EXE opened from a path containing Chinese characters and spaces.
+Closing the window kept the process alive. Two posted `WM_HOTKEY` messages
+opened and dismissed the panel. Launching the EXE again restored the original
+window. The test runner stopped its own process at the end.
+
+Physical shortcut use from a different application, cross-app focus restoration,
+packaged tray-menu exit and clean Windows 11 without Python remain unverified.
+
+Artifact `ClipNest-v0.3.0-windows-x64.zip`, 47,070,589 bytes.
+SHA-256 `859afd6529e84d2ff0404cb54ede3657f61d2e23b6b25ad7b8adc3813d959a0c`.
+
 ## Ordinary tests
 
 From the project folder:

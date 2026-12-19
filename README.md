@@ -6,7 +6,7 @@
 A small Windows clipboard history app built with Python and PySide6. Keep the text
 you copy during a session, search it, read it in full, and copy it again.
 
-[简体中文](README.zh-CN.md)
+[Download v0.3.0 for Windows x64](https://github.com/alphameta22/ClipNest/releases/download/v0.3.0/ClipNest-v0.3.0-windows-x64.zip) · [Release notes](https://github.com/alphameta22/ClipNest/releases/tag/v0.3.0) · [简体中文](README.zh-CN.md)
 
 ![ClipNest desktop window](docs/images/clipnest.png)
 
@@ -18,7 +18,8 @@ content is included in this screenshot.*
 - Automatically collect new text copies while ClipNest is running and listening.
 - Keep the latest 100 entries, newest first, with a local timestamp.
 - Ignore empty or whitespace-only text and consecutive identical entries.
-- Search the full text, without case sensitivity.
+- Press **Ctrl+Alt+V** to open the quick panel near the pointer.
+- Search the full text, without case sensitivity, and see the context around each match.
 - Preview the complete text; long list summaries are shortened.
 - Copy an entry again without adding a duplicate from that action.
 - Pause/resume listening, delete one entry, or clear all entries in one click.
@@ -26,9 +27,6 @@ content is included in this screenshot.*
 - Close to the system tray, keep recording in the background, and double-click to restore.
 - Pause, resume, show the window, or fully exit from the tray menu.
 - Start with `launch.bat`; repeated launches restore the existing instance.
-
-The **v0.3.0 development preview** adds the quick panel. History is still text-only
-and kept in memory. The published v0.2.1 download does not include the panel.
 
 ## Quick panel
 
@@ -48,14 +46,27 @@ global shortcut. Pick a combination you don't already use in another program.
 If Windows rejects it, your previous binding stays active. The **Quick panel**
 button and the tray menu work even when the shortcut is disabled or unavailable.
 
-## Requirements
+## Run the Windows app
+
+Download **[ClipNest-v0.3.0-windows-x64.zip](https://github.com/alphameta22/ClipNest/releases/download/v0.3.0/ClipNest-v0.3.0-windows-x64.zip)**,
+extract the whole folder and double-click `ClipNest.exe`. Keep `_internal` alongside it.
+The [release page](https://github.com/alphameta22/ClipNest/releases/tag/v0.3.0) includes
+`SHA256SUMS.txt`. GitHub's “Source code” archives are for developers.
+
+If an older version is running, save any clips you still need before choosing
+**Exit ClipNest** in its tray menu. Exiting clears that session's history.
+
+The bundle includes Python and Qt. It was tested on the development machine.
+**Verification on a clean Windows 11 machine without Python is pending.**
+
+## Requirements for running from source
 
 - Windows 11, 64-bit.
 - Python 3.13, 64-bit (developed and tested with Python 3.13.7).
 - An internet connection for the initial dependency installation. The running app
   does not use the network.
 
-## Install and run
+## Install and run from source
 
 Download this repository as a ZIP and extract it, or clone it with Git. Open
 PowerShell **in the project folder** containing this README, then run:
@@ -80,16 +91,6 @@ normal detached mode cannot report an app failure that happens after launch.
 If `.venv` is absent, it tries `py -3`, then `python`; it never installs packages
 automatically. Keep the complete project together, including `clipnest/style.qss`.
 Recreate `.venv` if you move the project and the old environment no longer works.
-
-### Windows EXE
-
-For the published version, download the Windows ZIP from [the v0.2.1 release](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.1),
-or create a directory-based Windows build using the instructions below.
-Run `ClipNest.exe` from the complete output folder; keep `_internal` alongside it.
-The bundle includes Python and Qt. A local build has been tested on the development
-machine; **verification on a clean Windows 11 machine without Python is pending**.
-Choose `ClipNest-v0.2.1-windows-x64.zip` for the runnable application; GitHub's
-automatic "Source code" archives contain source files instead.
 
 ## Use
 

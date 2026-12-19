@@ -5,7 +5,7 @@
 一个使用 Python 和 PySide6 编写的 Windows 本地剪贴板历史工具。
 保存程序运行期间复制的文本，方便搜索、查看完整内容和重新复制。
 
-[English](README.md)
+[下载 Windows x64 版 v0.3.0](https://github.com/alphameta22/ClipNest/releases/download/v0.3.0/ClipNest-v0.3.0-windows-x64.zip) · [更新说明](https://github.com/alphameta22/ClipNest/releases/tag/v0.3.0) · [English](README.md)
 
 ![ClipNest 桌面界面](docs/images/clipnest.png)
 
@@ -16,7 +16,8 @@
 - 自动监听新的文本复制，最新记录显示在顶部，并显示本地时间。
 - 最多保留 100 条记录，自动移除最旧的记录。
 - 忽略空文本、纯空白文本和连续相同的记录。
-- 搜索完整内容，不区分大小写。
+- 按 **Ctrl+Alt+V** 在鼠标附近呼出快捷面板。
+- 搜索全文时不区分大小写，列表直接显示关键词附近的片段。
 - 列表展示摘要，右侧查看完整文本。
 - 重新复制历史文本；程序自己的复制操作不会重复入库。
 - 暂停/恢复监听、删除单条记录、一键清空。
@@ -24,9 +25,6 @@
 - 关闭窗口隐藏到系统托盘，后台继续记录，双击托盘图标恢复窗口。
 - 托盘菜单提供显示窗口、暂停、恢复与完全退出。
 - 双击 `launch.bat` 启动；重复启动会唤回已有窗口。
-
-**v0.3.0 开发预览版**新增了快捷面板。历史记录仍只包含文本，只保存在内存中。
-已发布的 v0.2.1 下载包不包含此功能。
 
 ## 快捷面板
 
@@ -43,13 +41,25 @@ ClipNest 运行时按 **Ctrl+Alt+V**，主窗口隐藏在托盘时也能在鼠�
 如果新组合注册失败，原快捷键仍可用。快捷键被占用或禁用时，仍可用主窗口和托盘菜单中的
 **Quick panel** 打开小窗。
 
-## 环境要求
+## 直接运行 Windows 版
+
+下载 **[ClipNest-v0.3.0-windows-x64.zip](https://github.com/alphameta22/ClipNest/releases/download/v0.3.0/ClipNest-v0.3.0-windows-x64.zip)**，
+完整解压后双击 `ClipNest.exe`。请保留旁边的 `_internal` 文件夹。
+[发布页](https://github.com/alphameta22/ClipNest/releases/tag/v0.3.0) 提供 `SHA256SUMS.txt` 校验文件。
+GitHub 自动生成的“Source code”压缩包只包含源码。
+
+如果旧版仍在运行，请先保存需要保留的内容，再从旧版托盘菜单选择 **Exit ClipNest**。
+退出会清空本次运行的历史记录。
+
+程序包包含 Python 和 Qt，已在开发电脑验证启动。**尚未在未安装 Python 的干净 Windows 11 环境完成验收。**
+
+## 源码运行环境
 
 - Windows 11，64 位。
 - Python 3.13，64 位；实际开发和测试版本为 3.13.7。
 - 第一次安装依赖需要网络；程序运行时不联网。
 
-## 安装与运行
+## 从源码安装与运行
 
 下载仓库 ZIP 后解压，或者使用 Git 克隆仓库。
 在**包含本 README 的项目文件夹中**打开 PowerShell，依次执行：
@@ -71,14 +81,6 @@ python -m venv .venv
 调试模式保留前台运行和错误输出；默认的独立启动模式无法回传程序启动后的运行错误。
 如果不存在 `.venv`，脚本依次尝试 `py -3`、`python`，不会自动安装依赖或修改系统 Python。
 请保持项目完整，包含 `clipnest/style.qss`；移动项目后若旧虚拟环境失效，需要重新创建 `.venv`。
-
-### Windows EXE
-
-如需已发布的版本，从 [v0.2.1 发布页](https://github.com/alphameta22/ClipNest/releases/tag/v0.2.1)
-下载 `ClipNest-v0.2.1-windows-x64.zip`，完整解压后运行其中的 `ClipNest.exe`。
-也可以按下方说明自行构建。GitHub 自动提供的“Source code”压缩包只有源码，请注意区分。
-必须保留同目录的 `_internal` 文件夹。打包结果包含 Python 和 Qt。
-目前已在开发电脑运行检查，**尚未在未安装 Python 的干净 Windows 11 环境完成验收**。
 
 ## 使用方法
 

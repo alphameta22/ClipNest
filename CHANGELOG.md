@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — Unreleased
+## 0.3.0 — 2026-12-19
 
 - Open a search panel near the cursor with Ctrl+Alt+V, the main window or the tray.
 - Select a result with the arrow keys and press Enter to copy, or click a result. Escape cancels.
